@@ -1,0 +1,30 @@
+name: ci
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust version
+        run: rustc --version && cargo --version
+
+      - name: Test (sha256 of ray.tga)
+        shell: bash
+        run: ./test.sh
+
+      - name: Checkout raytracing-c
+        uses: actions/checkout@v4
+        with:
+          repository: aguspiza/raytracing-c
+          path: raytracing-c
+
+      - name: Benchmark against C
+        shell: bash
+        run: |
+          mv raytracing-c ../raytracing-c
+          ./bench.sh | tee -a "$GITHUB_STEP_SUMMARY"
